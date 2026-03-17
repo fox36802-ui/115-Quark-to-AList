@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "115 & Quark to AList",
+  "version": "2.0.0",
+  "description": "自动将 115网盘 和 夸克网盘 的 Cookie 同步到 AList 存储配置",
+  "permissions": [
+    "cookies",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*.115.com/*",
+    "https://*.quark.cn/*",
+    "http://*/",
+    "https://*/"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

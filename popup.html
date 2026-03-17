@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>115 & Quark to AList</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 360px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      color: #333;
+      background: #f5f6fa;
+    }
+
+    /* 顶部标题栏 */
+    .header {
+      background: linear-gradient(135deg, #1a73e8, #0d47a1);
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-icon {
+      font-size: 20px;
+    }
+
+    .header h1 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .header .version {
+      margin-left: auto;
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    /* 卡片区域 */
+    .card {
+      background: white;
+      margin: 10px 10px 0;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .card-header .title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #222;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-header .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 500;
+    }
+
+    .badge-115 {
+      background: #e8f0fe;
+      color: #1a73e8;
+    }
+
+    .badge-quark {
+      background: #e6f4ea;
+      color: #188038;
+    }
+
+    .badge-new {
+      background: #fce8e6;
+      color: #c5221f;
+    }
+
+    /* Cookie 状态内容 */
+    .card-body {
+      padding: 10px 14px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+
+    .info-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .info-label {
+      color: #888;
+      min-width: 42px;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .info-value {
+      color: #333;
+      word-break: break-all;
+      font-size: 12px;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      flex: 1;
+    }
+
+    .info-value.empty {
+      color: #bbb;
+      font-family: inherit;
+      font-style: italic;
+    }
+
+    .sync-status {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      background: #f8f9fa;
+      color: #555;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+    }
+
+    .sync-status.success {
+      background: #e6f4ea;
+      color: #188038;
+    }
+
+    .sync-status.error {
+      background: #fce8e6;
+      color: #c5221f;
+    }
+
+    .sync-status.warning {
+      background: #fef7e0;
+      color: #b45309;
+    }
+
+    .sync-status.syncing {
+      background: #e8f0fe;
+      color: #1a73e8;
+    }
+
+    /* 同步按钮 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #1a73e8;
+      color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1557b0;
+    }
+
+    .btn-quark {
+      background: #188038;
+      color: white;
+    }
+
+    .btn-quark:hover:not(:disabled) {
+      background: #0d6b2f;
+    }
+
+    .btn-outline {
+      background: white;
+      color: #555;
+      border: 1px solid #ddd;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: #f5f5f5;
+    }
+
+    .btn-danger {
+      background: #ea4335;
+      color: white;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #c5221f;
+    }
+
+    .card-footer {
+      padding: 10px 14px;
+      border-top: 1px solid #f0f0f0;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* AList 配置区域 */
+    .form-group {
+      padding: 8px 14px;
+      border-bottom: 1px solid #f5f5f5;
+    }
+
+    .form-group:last-of-type {
+      border-bottom: none;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 6px 10px;
+      border: 1px solid #e0e0e0;
+      border-radius: 5px;
+      font-size: 12px;
+      color: #333;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .form-control:focus {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26,115,232,0.15);
+    }
+
+    /* 底部操作区 */
+    .bottom-bar {
+      margin: 10px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .bottom-bar .btn {
+      flex: 1;
+      padding: 8px;
+    }
+
+    /* 分隔线 */
+    .divider {
+      height: 1px;
+      background: #f0f0f0;
+      margin: 0;
+    }
+
+    /* 底部版权 */
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: #bbb;
+      padding: 8px;
+    }
+
+    /* 加载动画 */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border: 2px solid currentColor;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部标题 -->
+  <div class="header">
+    <span class="header-icon">🔄</span>
+    <h1>115 &amp; Quark to AList</h1>
+    <span class="version">v2.0</span>
+  </div>
+
+  <!-- 115 网盘 Cookie 状态 -->
+  <div class="card" id="section-115">
+    <div class="card-header">
+      <span class="title">
+        📦 115网盘 Cookie
+        <span class="badge badge-115">115 Cloud</span>
+      </span>
+    </div>
+    <div class="card-body">
+      <div class="info-row">
+        <span class="info-label">Cookie：</span>
+        <span class="info-value empty" id="cookieStr" title="">未获取（请登录 115.com）</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">时间：</span>
+        <span class="info-value empty" id="cookieTime">-</span>
+      </div>
+      <div class="sync-status" id="syncStatus">等待同步...</div>
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-outline" id="sync115Btn">⚡ 手动同步 115</button>
+    </div>
+  </div>
+
+  <!-- 夸克网盘 Cookie 状态 -->
+  <div class="card" id="section-quark">
+    <div class="card-header">
+      <span class="title">
+        🌐 夸克网盘 Cookie
+        <span class="badge badge-quark">Quark</span>
+        <span class="badge badge-new">NEW</span>
+      </span>
+    </div>
+    <div class="card-body">
+      <div class="info-row">
+        <span class="info-label">Cookie：</span>
+        <span class="info-value empty" id="quarkCookieStr" title="">未获取（请登录 pan.quark.cn）</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">时间：</span>
+        <span class="info-value empty" id="quarkCookieTime">-</span>
+      </div>
+      <div class="sync-status" id="quarkSyncStatus">等待同步...</div>
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-quark" id="syncQuarkBtn">⚡ 手动同步夸克</button>
+    </div>
+  </div>
+
+  <!-- AList 配置（共享） -->
+  <div class="card" id="section-config">
+    <div class="card-header">
+      <span class="title">⚙️ AList 配置（共享）</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="alistUrl">AList 地址</label>
+      <input class="form-control" type="text" id="alistUrl" placeholder="http://192.168.1.100:5244" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="alistUsername">用户名</label>
+      <input class="form-control" type="text" id="alistUsername" placeholder="admin" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="alistPassword">密码</label>
+      <input class="form-control" type="password" id="alistPassword" placeholder="••••••" />
+    </div>
+    <div class="card-footer">
+      <button class="btn btn-outline" id="saveConfigBtn">💾 保存配置</button>
+      <button class="btn btn-outline" id="testConnBtn">🔌 测试连接</button>
+    </div>
+    <div id="testConnStatus" style="padding:0 14px 10px;font-size:11px;"></div>
+  </div>
+
+  <!-- 底部操作 -->
+  <div class="bottom-bar">
+    <button class="btn btn-primary" id="syncAllBtn">🚀 立即同步全部</button>
+  </div>
+
+  <!-- 故障排除 -->
+  <div class="card">
+    <div class="card-header">
+      <span class="title">🛠️ 故障排除</span>
+    </div>
+    <div class="card-body" style="font-size:12px;color:#666;">
+      <p style="margin-bottom:8px;">如果遇到"登录频率限制"错误，可点击下方按钮清除本地缓存后重试。</p>
+      <button class="btn btn-outline" id="clearCacheBtn" style="width:100%;">🗑️ 清除 Token 缓存</button>
+      <div id="clearCacheStatus" style="margin-top:6px;font-size:11px;"></div>
+    </div>
+  </div>
+
+  <div class="footer">Cookie 仅存储在本地，不上传任何服务器</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
